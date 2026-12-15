@@ -1,0 +1,10 @@
+name = "PostSzekeres"
+version = "1.0.0"
+defaultTargets = ["PostSzekeres"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "PostSzekeres"
+roots = ["PostSzekeres"]

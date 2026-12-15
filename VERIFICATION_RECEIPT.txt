@@ -1,0 +1,31 @@
+=== MULTI-KERNEL VERIFICATION RECEIPT: PostSzekeres ===
+Package: L:\Erdos 142\04_Research_Campaigns\10_HighStrangeness_Frontier\03_post_szekeres_echo
+Toolchain: Lean 4.35.0 (C:\Users\Alexa\.elan\toolchains\leanprover--lean4---v4.35.0\bin)
+[PASS] VerifyAxioms (-DwarningAsError=true): exit=0 (1.49s)
+'PostSzekeres.KleinBottle.palindromic_3apFree_is_kleinBottleFree' depends on axioms: [propext, Quot.sound]
+'PostSzekeres.KleinBottle.szekeres_crystal_kleinBottleFree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PostSzekeres.KleinBottle.cantor_double_palindromic_kb_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PostSzekeres.KleinBottle.half_interval_kb_free' depends on axioms: [propext, Quot.sound]
+'PostSzekeres.KleinBottle.kleinBottle_N20_witnesses' does not depend on any axioms
+'PostSzekeres.cantorLift_3apFree_iff_boundary' depends on axioms: [propext, Quot.sound]
+'PostSzekeres.compatSig_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PostSzekeres.liftList_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PostSzekeres.liftList_inj' depends on axioms: [propext, Quot.sound]
+'PostSzekeres.realizes_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PostSzekeres.baseCatalog5_verified' does not depend on any axioms
+'PostSzekeres.rogue_gap4_invaders_at_N46' depends on axioms: [propext, Quot.sound]
+'PostSzekeres.fixpoint_d0' does not depend on any axioms
+'PostSzekeres.fixpoint_d1' does not depend on any axioms
+'PostSzekeres.fixpoint_d2' does not depend on any axioms
+'PostSzekeres.fixpoint_d3' does not depend on any axioms
+'PostSzekeres.fixpoint_d4' does not depend on any axioms
+'PostSzekeres.fixpoint_d5' does not depend on any axioms
+'PostSzekeres.renormIter_totalCount_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PostSzekeres.universal_post_szekeres_echo_all_m_ge_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+[PASS] Palomar lean/Solution.lean (-DwarningAsError=true): exit=0 (1.51s)
+[PASS] leanchecker --fresh PostSzekeres: exit=0 (176.83s)
+[PASS] leanexport (15,414,476 B in 2.82s) -> nanoda_bin 0.4.19 (Rust kernel, permitted=['propext', 'Classical.choice', 'Quot.sound']): exit=0 (103.41s)
+       nanoda output: Checked 2621 declarations with no typechecker errors, 1 pretty printer errors: [
+    "Unable to print axioms",
+]
+[PASS] Live negative tamper test: REJECTED as expected (exit=1, 1.50s): _tamper_audit_tmp.lean:3:2: error: Tactic `decide` proved that the proposition

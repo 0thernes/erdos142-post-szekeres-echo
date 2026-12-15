@@ -1,0 +1,31 @@
+name: Verify Lean 4.35.0 Proofs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan and Lean 4.35.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+
+      - name: Build and verify Lean 4.35.0 proofs (zero Mathlib)
+        run: |
+          lake build && lake env lean -DwarningAsError=true PostSzekeres/VerifyAxioms.lean && lake env lean -DwarningAsError=true lean/Solution.lean && lake env leanchecker --fresh PostSzekeres
+
+      - name: Run independent non-Lean oracle
+        run: |
+          g++ -O3 -std=c++17 scripts/verify_post_szekeres_oracle.cpp -o /tmp/post_szekeres_oracle && /tmp/post_szekeres_oracle
+
+      - name: Verify SHA-256 cryptographic manifest
+        run: |
+          sha256sum -c CHECKSUMS.sha256

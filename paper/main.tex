@@ -1,0 +1,381 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage[obeyspaces,spaces]{url}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+
+\title[Scale-Free Post-Szekeres Echo and Klein-Bottle Mirror Immunity]{%
+Scale-Free Quadratic Renormalization of Post-Szekeres $3$-AP-Free Sets\\
+and Universal Klein-Bottle Mirror Immunity}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, Washington, USA}
+\email{0\_0@0thernes.art}
+\urladdr{https://orcid.org/0009-0006-8168-9648}
+
+\date{December 15, 2026}
+
+\subjclass[2020]{Primary 11B25; Secondary 05D10, 68V20}
+\keywords{Erd\H{o}s Problem \#142, Szekeres sequence, $3$-AP-free sets, renormalization fixpoint, Klein-bottle mirror triples, Lean 4 formalization}
+
+\begin{document}
+
+\begin{abstract}
+Two striking fine-scale phenomena surround small-$k$ extremal sets in Erd\H{o}s Problem~\#142
+near the classical Erd\H{o}s--Tur\'an--Szekeres ternary milestones $T_m = (3^m + 1)/2$:
+(i)~the \emph{Post-Szekeres Echo}, in which the number of $3$-AP-free subsets of cardinality
+$2^m$ inside $[1, T_m + d]$ appears to stabilize across scales at the exact sequence
+$1, 4, 14, 41, 99, 260$ for offsets $d = 0, 1, 2, 3, 4, 5$ after a transient $266 \to 260$
+bifurcation at $m = 4, d = 5$ ($N = 46$); and
+(ii)~the \emph{Klein-Bottle Mirror Immunity} of palindromic $3$-AP-free crystals under the
+reflected mirror constraint $a + c + 2b = 2N + 2$ ($a \neq c$).
+
+We resolve both phenomena unconditionally for \emph{all} scales $m \to \infty$ with
+zero-Mathlib, zero-\texttt{sorry}, zero-\texttt{native\_decide} Lean~4.35.0 proofs:
+\begin{enumerate}
+  \item \textbf{Exact Scale-Invariant Cross-Half Equivalence (Theorem~\ref{thm:boundary}):}
+  For every $m \ge 3$, every offset $d \le 5$, and any $3$-AP-free subsets
+  $L, R \subseteq [0, (3^m-1)/2 + d]$, the Cantor lift $L \cup (3^m + R)$ is $3$-AP-free
+  if and only if $(L, R)$ avoids two explicit scale-independent boundary obstructions
+  depending \emph{solely} on a $21$-bit boundary signature ($10$ left-edge bits, $11$
+  right-edge bits).
+
+  \item \textbf{Exact Quadratic Renormalization Fixpoint and Infinite-Scale Echo (Theorem~\ref{thm:echo}):}
+  Starting from the kernel-verified complete catalog of $266$ sets at $T_4 + 5 = 46$
+  (including explicit certification of the two mirror-symmetric rogue gap-invaders with
+  middle gap~$4$ responsible for the $266 \to 260$ drop), the induced bilinear signature
+  renormalization operator $\mathcal{T}$ reaches an \emph{exact vector fixpoint}
+  $\mathcal{T}(v_6) = v_6$ at scale $m = 6$ for every $d \in \{0,1,2,3,4,5\}$, with stabilized
+  counts $(1, 4, 14, 41, 99, 260)$. Constructive Cantor lifting therefore proves that for
+  \emph{every} $m \ge 5$ (to infinity), $[0, (3^m-1)/2 + d]$ contains at least
+  $1, 4, 14, 41, 99, 260$ pairwise-distinct $3$-AP-free subsets of exact cardinality $2^m$.
+
+  \item \textbf{Universal Klein-Bottle Mirror Shield (Theorems~\ref{thm:palshield} and~\ref{thm:kb-bounds}):}
+  Every palindromic $3$-AP-free set $S \subseteq [1, N]$ is automatically $100\%$
+  Klein-bottle-free. Consequently, every Szekeres Cantor crystal $T_m$ ($m \ge 1$) is
+  $100\%$ Klein-bottle-free, and for every $N \ge 3$,
+  $r_3^{\mathrm{KB}}(N) \ge \max\bigl(2\, r_3(\lfloor N/3 \rfloor),\, \lceil r_3(N)/2 \rceil\bigr)$,
+  achieving Behrend scale unconditionally.
+\end{enumerate}
+
+\noindent\textbf{Status notice.} Preprint (not peer reviewed). Erd\H{o}s Problem~\#142 remains
+\emph{open}; the results here establish exact infinite-scale structural laws for Cantor-lifted
+and mirror-constrained $3$-AP-free families rather than resolving the asymptotic formula for
+$r_3(N)$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+In their foundational 1936 paper~\cite{ErdosTuran1936}, Erd\H{o}s and Tur\'an initiated the
+study of $r_3(N)$, the maximum size of a subset of $\{1, \dots, N\}$ containing no nontrivial
+$3$-term arithmetic progression ($a + c = 2b$ with $a \neq c$), and noted Szekeres's ternary
+Cantor construction
+\[
+  \mathcal{S}_m := \Bigl\{1 + \sum_{i=0}^{m-1} b_i 3^i : b_i \in \{0, 1\}\Bigr\}
+  \subseteq \Bigl[1, T_m\Bigr], \qquad T_m := \frac{3^m + 1}{2},
+\]
+which achieves $|\mathcal{S}_m| = 2^m$ inside $[1, T_m]$. While Behrend's 1946 sphere
+construction~\cite{Behrend1946} proved that $r_3(N)$ asymptotically exceeds $2^m$ at large
+scales (eventually overtaking Szekeres at $N = 20$, where $r_3(20) = 9 > 8$), the local
+extremizer landscape immediately above each Szekeres milestone $T_m + d$ ($d \in \{0,\dots,5\}$)
+exhibits a remarkable renormalization rigidity: the number of Cantor-lifted $3$-AP-free sets
+of size $2^m$ in $[1, T_m + d]$ locks onto the exact invariant sequence
+\[
+  d = 0 \mapsto 1, \quad
+  d = 1 \mapsto 4, \quad
+  d = 2 \mapsto 14, \quad
+  d = 3 \mapsto 41, \quad
+  d = 4 \mapsto 99, \quad
+  d = 5 \mapsto 260
+\]
+for every $m \ge 5$, following a sharp finite-scale bifurcation at $m = 4, d = 5$ ($N = 46$),
+where $266$ sets exist before six boundary-incompatible configurations (driven by two
+mirror-symmetric ``rogue gap-invaders'' whose central gap collapses from $\ge 10$ down to $4$)
+fail to lift cleanly to scale $m = 5$.
+
+In parallel, imposing the non-orientable \emph{Klein-bottle mirror constraint}---forbidding
+both ordinary $3$-APs ($a + c = 2b$, $a \neq c$) and reflected mirror triples
+$a + c + 2b = 2N + 2$ ($a \neq c$) inside $[1, N]$---exhibits a striking contrast: at $N = 20$
+the non-palindromic $9$-set fails the mirror condition while $r_3^{\mathrm{KB}}(20) = 8$, yet
+every Szekeres crystal $\mathcal{S}_m$ suffers \emph{zero} defect at every scale $m \ge 1$.
+
+In this work we provide complete, elementary, and fully machine-checked Lean~4.35.0 proofs
+(zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}) of both phenomena across
+\emph{all} scales $m \to \infty$.
+
+\section{Universal Klein-Bottle Mirror Immunity}\label{sec:klein}
+
+\begin{definition}[Klein-bottle-free sets]\label{def:kb}
+A subset $S \subseteq \{1, \dots, N\}$ is \emph{Klein-bottle-free} if it is $3$-AP-free and
+satisfies
+\[
+  \forall a, b, c \in S, \qquad a + c + 2b = 2N + 2 \implies a = c.
+\]
+Let $r_3^{\mathrm{KB}}(N)$ denote the maximum cardinality of a Klein-bottle-free subset of
+$\{1, \dots, N\}$. A subset $S \subseteq \{1,\dots,N\}$ is \emph{palindromic} if
+$x \in S \implies N + 1 - x \in S$.
+\end{definition}
+
+\begin{theorem}[Universal Palindromic Mirror Shield]\label{thm:palshield}
+Every palindromic $3$-AP-free subset $S \subseteq \{1, \dots, N\}$ is Klein-bottle-free.
+\end{theorem}
+
+\begin{proof}
+Suppose $a, b, c \in S$ satisfy $a + c + 2b = 2N + 2$. Since $S$ is palindromic and
+$1 \le b \le N$, the reflected point $b' := N + 1 - b$ belongs to $S$. Then
+$a + c = 2N + 2 - 2b = 2(N + 1 - b) = 2b'$, so $(a, b', c)$ is a $3$-AP in $S$. Because $S$
+is $3$-AP-free, $a = c$.
+\end{proof}
+
+\begin{theorem}[Universal Szekeres Immunity and Behrend-Scale Bounds]\label{thm:kb-bounds}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{All Szekeres crystals ($m \ge 1$):} For every $m \ge 1$, the Szekeres Cantor
+  crystal $\mathcal{S}_m \subseteq [1, T_m]$ has exact cardinality $2^m$, is $3$-AP-free and
+  palindromic inside $[1, T_m]$, and is therefore $100\%$ Klein-bottle-free
+  (\texttt{szekeres\_crystal\_kleinBottleFree}).
+  \item \textbf{Palindromic Cantor double ($N \ge 3$):} For every $N \ge 3$ and every
+  $3$-AP-free subset $A \subseteq [1, \lfloor N/3 \rfloor]$, the set
+  $A \cup (N + 1 - A) \subseteq [1, N]$ is disjoint of size $2|A|$, is $3$-AP-free, and is
+  palindromic, hence Klein-bottle-free (\texttt{cantor\_double\_palindromic\_kb\_free}).
+  Consequently, $r_3^{\mathrm{KB}}(N) \ge 2\, r_3(\lfloor N/3 \rfloor)$ for all $N \ge 3$,
+  matching Behrend's asymptotic lower bound~\cite{Behrend1946} up to a constant factor.
+  \item \textbf{Half-interval shield ($N \ge 1$):} For every $N \ge 1$ and every $3$-AP-free
+  subset $A \subseteq [1, N]$, both $A \cap [1, \lfloor (N+1)/2 \rfloor]$ and
+  $A \cap [\lfloor (N+1)/2 \rfloor + 1, N]$ are Klein-bottle-free
+  (\texttt{half\_interval\_kb\_free}). Hence $r_3^{\mathrm{KB}}(N) \ge \lceil r_3(N)/2 \rceil$.
+  \item \textbf{Concrete $N = 20$ separation:} At $N = 20$, the $9$-element $3$-AP-free set
+  $\{1, 2, 6, 7,\allowbreak 9, 14, 15, 18, 20\}$ violates the mirror constraint via
+  $6 + 18 + 2\cdot 9 = 42 = 2N + 2$, whereas the palindromic $8$-element set
+  $\{1, 2, 6, 7,\allowbreak 14, 15, 19, 20\}$ is Klein-bottle-free
+  (\texttt{kleinBottle\_\allowbreak N20\_\allowbreak witnesses}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), if $x = 1 + \sum_{i<m} b_i 3^i \in \mathcal{S}_m$ with $b_i \in \{0,1\}$, then
+$T_m + 1 - x = 1 + \sum_{i<m} (1 - b_i) 3^i \in \mathcal{S}_m$, so $\mathcal{S}_m$ is
+palindromic; $3$-AP-freeness follows from digitwise uniqueness in base~$3$ (since
+$a_i + c_i = 2 b_i$ with $a_i, b_i, c_i \in \{0,1\}$ forces $a_i = b_i = c_i$ with no carry),
+and Theorem~\ref{thm:palshield} applies. For~(2), disjointness holds since $x \le N/3$ implies
+$N + 1 - x > 2N/3 \ge N/3$, and no $3$-AP can cross the central gap $(N/3, 2N/3 + 1)$
+because if $a \le N/3$ and $c \ge 2N/3 + 1$, then $2b = a + c$ satisfies either
+$2b \le 2N/3 < 2N/3 + 1$ (impossible if $b \ge 2N/3 + 1$) or $a + c \ge 2N/3 + 2 > 2(N/3)$
+(impossible if $b \le N/3$). For~(3), if $a, b, c \le (N+1)/2$ and $a + c + 2b = 2N + 2$,
+then $a = b = c = (N+1)/2$, giving $a = c$; symmetrically on the upper half,
+$a,b,c \ge (N+1)/2 + 1$ gives $a + c + 2b \ge 2N + 4 > 2N + 2$.
+\end{proof}
+
+\section{Exact Scale-Invariant Cross-Half Boundary Equivalence}\label{sec:boundary}
+
+Working in $0$-indexed coordinates for convenience, define the right Szekeres edge
+$e_m := (3^m - 1)/2$, so that $[0, e_m + d]$ corresponds to $[1, T_m + d]$ via $x \mapsto x + 1$,
+and $e_{m+1} = 3^m + e_m$ with $2 e_m + 1 = 3^m$. Given subsets $L, R \subseteq [0, e_m + d]$,
+define their \emph{Cantor lift} at scale $m+1$ by
+\[
+  \mathrm{Lift}_m(L, R) := L \cup (3^m + R) \subseteq [0, e_{m+1} + d].
+\]
+
+\begin{theorem}[Scale-Free Cross-Half Boundary Equivalence]\label{thm:boundary}
+Let $m \ge 3$ (so $e_m \ge 13$) and $0 \le d \le 5$, and let $L, R \subseteq [0, e_m + d]$ be
+$3$-AP-free subsets. Then $\mathrm{Lift}_m(L, R)$ is $3$-AP-free if and only if BOTH of the
+following scale-independent boundary conditions hold:
+\begin{align}
+  \text{(B1)}\quad &\neg \exists\, a, b \in L,\; r \in R : \quad b > e_m \;\wedge\; a + r = 2(b - e_m) - 1, \label{eq:B1}\\
+  \text{(B2)}\quad &\neg \exists\, a \in L,\; r_1, r_2 \in R : \quad a + r_2 = 2 e_m + 2 r_1 + 1. \label{eq:B2}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+Since $e_m + d < 3^m$ for $m \ge 3$ and $d \le 5$, the halves $L$ and $3^m + R$ are disjoint
+and every $3$-AP completely inside $L$ or completely inside $3^m + R$ is trivial by hypothesis.
+Suppose $(x, y, z)$ is a nontrivial cross-half $3$-AP ($x + z = 2y$, $x \neq z$) in
+$\mathrm{Lift}_m(L, R)$; by swapping $x$ and $z$ if needed, assume $x \in L$ and
+$z = 3^m + r$ with $r \in R$.
+\begin{itemize}
+  \item \textbf{Case 1 ($y \in L$):} Then $2y = x + 3^m + r = x + 2e_m + 1 + r \ge 2e_m + 1$,
+  so $y > e_m$, and $x + r = 2(y - e_m) - 1$, which is precisely~\eqref{eq:B1} with
+  $a = x, b = y$. Note that $1 \le \beta := y - e_m \le d \le 5$, forcing $a, r \le 2\beta - 1 \le 9$.
+  \item \textbf{Case 2 ($y = 3^m + r_1$ with $r_1 \in R$):} Then
+  $x + 3^m + r = 2(3^m + r_1) \iff x + r = 3^m + 2r_1 = 2e_m + 2r_1 + 1$, which is
+  precisely~\eqref{eq:B2} with $a = x, r_2 = r$. Since $x, r \le e_m + 5$, we must have
+  $2r_1 + 1 \le 10$ (so $r_1 \le 4$) and $x, r \ge e_m - 5$.
+\end{itemize}
+Conversely, any triple violating~\eqref{eq:B1} or~\eqref{eq:B2} directly yields a nontrivial
+cross-half $3$-AP in $\mathrm{Lift}_m(L, R)$.
+\end{proof}
+
+Crucially, conditions~\eqref{eq:B1} and~\eqref{eq:B2} depend \emph{only} on:
+\begin{itemize}
+  \item the $10$-bit \emph{left boundary mask} $\mathrm{LM}(S) := \{u \in [0,9] : u \in S\}$, and
+  \item the $11$-bit \emph{right boundary mask} $\mathrm{RM}_m(S) := \{k \in [0,10] : e_m - 5 + k \in S\}$.
+\end{itemize}
+Define the $21$-bit boundary signature $\sigma_m(S) := (\mathrm{LM}(S), \mathrm{RM}_m(S))$.
+Because $e_m \ge 13$ implies $9 < 3^m$ and $e_{m+1} - 5 = 3^m + (e_m - 5) > e_m + 5$, the
+signature of a valid Cantor lift obeys the exact \emph{scale-free product law}
+(\texttt{compatSig\_sound}):
+\begin{equation}\label{eq:sig-law}
+  \mathrm{compat}\bigl(\sigma_m(L), \sigma_m(R)\bigr) = \mathrm{true}
+  \;\Longrightarrow\;
+  \sigma_{m+1}\bigl(\mathrm{Lift}_m(L, R)\bigr) = \bigl(\mathrm{LM}(L),\, \mathrm{RM}_m(R)\bigr).
+\end{equation}
+
+\section{Exact Quadratic Renormalization Fixpoint and Infinite-Scale Echo}\label{sec:fixpoint}
+
+Let $v = \{(s_i, c_i)\}$ be a sorted signature-count table recording how many pairwise-distinct
+valid $3$-AP-free sets of size $2^m$ in $[0, e_m + d]$ have boundary signature $s_i$. By
+injectivity of $(L, R) \mapsto \mathrm{Lift}_m(L, R)$ (\texttt{liftList\_inj}) and
+Theorem~\ref{thm:boundary}, the bilinear renormalization operator
+\[
+  \mathcal{T}(v)(s_{\mathrm{out}})
+  := \sum_{\substack{(s_A, c_A),\, (s_B, c_B) \in v \\ \mathrm{compat}(s_A, s_B) \\ (s_A.\mathrm{L},\, s_B.\mathrm{R}) = s_{\mathrm{out}}}} c_A c_B
+\]
+maps any realized signature-count vector $v$ at scale $m \ge 3$ to a constructively realized
+signature-count vector $\mathcal{T}(v)$ at scale $m+1$ (\texttt{realizes\_step}), with total
+cardinality $\Sigma(v) := \sum_i c_i$.
+
+\begin{theorem}[Exact Fixpoint at $m = 6$ and Universal Post-Szekeres Echo for All $m \ge 5$]\label{thm:echo}
+For every offset $d \in \{0, 1, 2, 3, 4, 5\}$, let $v_4(d)$ be the signature-count vector of
+the complete base catalog of $3$-AP-free $16$-element subsets of $[0, 40 + d]$ at scale
+$m = 4$ ($e_4 = 40$, corresponding to $T_4 + d = 41 + d$), and set
+$v_{m+1}(d) := \mathcal{T}(v_m(d))$ for $m \ge 4$. Then:
+\begin{enumerate}
+  \item \textbf{Base catalog ($m = 4$) and rogue gap-invaders:} The catalog at $m = 4$ has
+  exact sizes $1, 4, 14, 41, 99, 266$ for $d = 0, 1, 2, 3, 4, 5$. At $d = 5$ ($N = 46$), the
+  two mirror-symmetric rogue gap-invaders
+  \begin{align*}
+    R_1 &= \{0, 1, 4, 5, 11, 13, 14, 16, 20, 30, 33, 34, 37, 42, 43, 45\}, \\
+    R_2 &= \{0, 2, 3, 8, 11, 12, 15, 25, 29, 31, 32, 34, 40, 41, 44, 45\}
+  \end{align*}
+  are $3$-AP-free in $[0, 45]$ with central Cantor gap $20 - 16 = 29 - 25 = 4$
+  (\texttt{rogue\_\allowbreak gap4\_\allowbreak invaders\_\allowbreak at\_\allowbreak N46}), contributing to the $266 \to 260$ drop upon
+  lifting to $m = 5$.
+  \item \textbf{Exact quadratic fixpoint at $m = 6$:} For \emph{every} $d \in \{0,1,2,3,4,5\}$,
+  \[
+    \mathcal{T}\bigl(v_6(d)\bigr) = v_6(d)
+    \qquad\text{and}\qquad
+    \Sigma\bigl(v_5(d)\bigr) = \Sigma\bigl(v_6(d)\bigr) = \mathrm{echo}(d),
+  \]
+  where $\mathrm{echo}(0..5) = (1, 4, 14, 41, 99, 260)$ (Table~\ref{tab:echo}).
+  \item \textbf{Universal infinite-scale echo (all $m \ge 5$):} For \emph{every} integer
+  $m \ge 5$ and \emph{every} $d \in \{0, 1, 2, 3, 4, 5\}$, there exists a family of
+  $\mathrm{echo}(d) \in \{1, 4, 14, 41, 99, 260\}$ pairwise-distinct $3$-AP-free subsets of
+  $[0, (3^m - 1)/2 + d]$, each of exact cardinality $2^m$
+  (\texttt{universal\_\allowbreak post\_\allowbreak szekeres\_\allowbreak echo\_\allowbreak all\_\allowbreak m\_\allowbreak ge\_5}).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Renormalization trajectory of active signatures and total counts for $d = 0..5$.}
+\label{tab:echo}
+\small
+\begin{tabular}{@{}rrrrrrl@{}}
+\toprule
+Offset $d$ & $\Sigma(v_4)$ & $\Sigma(v_5)$ & $\Sigma(v_6) = \Sigma(v_7)$ & $|v_4| \to |v_5| \to |v_6|$ & Fixpoint & Lean Theorem \\
+\midrule
+$0$ & $1$ & $1$ & $1$ & $1 \to 1 \to 1$ & $\mathcal{T}(v_6)=v_6$ & \texttt{fixpoint\_d0} \\
+$1$ & $4$ & $4$ & $4$ & $4 \to 4 \to 4$ & $\mathcal{T}(v_6)=v_6$ & \texttt{fixpoint\_d1} \\
+$2$ & $14$ & $14$ & $14$ & $13 \to 12 \to 12$ & $\mathcal{T}(v_6)=v_6$ & \texttt{fixpoint\_d2} \\
+$3$ & $41$ & $41$ & $41$ & $35 \to 32 \to 32$ & $\mathcal{T}(v_6)=v_6$ & \texttt{fixpoint\_d3} \\
+$4$ & $99$ & $99$ & $99$ & $83 \to 70 \to 68$ & $\mathcal{T}(v_6)=v_6$ & \texttt{fixpoint\_d4} \\
+$5$ & $266$ & $260$ & $260$ & $216 \to 157 \to 150$ & $\mathcal{T}(v_6)=v_6$ & \texttt{fixpoint\_d5} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\begin{proof}[Proof of Theorem~\ref{thm:echo}]
+Base realization $\mathrm{Realizes}(4, d, v_4(d))$ is verified directly inside the Lean
+kernel from the $266$-set lexicographically sorted catalog (\texttt{baseCatalog5\_verified},
+using an $O(|S|^2)$ strictly-sorted $3$-AP checker proved equivalent to \texttt{Is3APFree}).
+Grouping $v$ into contiguous left-mask runs inside $\mathcal{T}$ keeps kernel reduction depth
+bounded while preserving exact equivalence with $\mathcal{T}(v)(s_{\mathrm{out}})$
+(\texttt{lookupCount\_renormStep}). Pure definitional equality (\texttt{rfl}) certifies
+$\mathcal{T}(v_6(d)) = v_6(d)$ and $\Sigma(v_5(d)) = \Sigma(v_6(d)) = \mathrm{echo}(d)$ for
+each $d = 0..5$. By induction on $m - 4$ (\texttt{realizes\_iter} and
+\texttt{renormIter\_fixpoint}), $\mathrm{Realizes}(m, d, v_m(d))$ holds with exact total count
+$\mathrm{echo}(d)$ for every $m \ge 5$, yielding an explicit \texttt{Nodup} list of
+$\mathrm{echo}(d)$ valid $3$-AP-free sets of size $2^m$ in $[0, e_m + d]$.
+\end{proof}
+
+\section{Lean~4.35.0 Multi-Kernel Verification and Honest Boundaries}\label{sec:lean}
+
+The standalone zero-Mathlib Lean~4.35.0 package \texttt{PostSzekeres} comprises five modules
+(\texttt{KleinBottle.lean}, \texttt{BoundaryEcho.lean}, \texttt{BaseCatalogT4.lean},
+\texttt{FixpointTables.lean}, and \texttt{EchoFixpoint.lean}) with zero \texttt{sorry}, zero
+\texttt{native\_decide}, and zero custom axioms. Every theorem in \texttt{VerifyAxioms.lean}
+depends strictly on Lean's standard core axioms: all six fixpoint theorems
+\texttt{fixpoint\_d0}--\texttt{fixpoint\_d5}, \texttt{baseCatalog5\_\allowbreak verified}, and
+\texttt{kleinBottle\_\allowbreak N20\_\allowbreak witnesses} depend on \emph{zero axioms}
+(\texttt{[]}); \texttt{palindromic\_\allowbreak 3apFree\_\allowbreak is\_\allowbreak kleinBottleFree},
+\texttt{half\_\allowbreak interval\_\allowbreak kb\_\allowbreak free},
+\texttt{cantorLift\_\allowbreak 3apFree\_\allowbreak iff\_\allowbreak boundary},
+\texttt{liftList\_inj}, and \texttt{rogue\_\allowbreak gap4\_\allowbreak invaders\_\allowbreak at\_N46}
+use strictly \texttt{[propext, Quot.sound]}; and the remaining lifted theorems use strictly
+\texttt{[propext, Classical.choice, Quot.sound]}. Independent C++17 oracles
+(\texttt{scripts/\allowbreak verify\_\allowbreak post\_\allowbreak szekeres\_\allowbreak oracle.cpp} and
+\texttt{scripts/\allowbreak check\_\allowbreak fixpoint.cpp})
+exhaustively reconstruct the $266$-set base catalog at $T_4+5=46$ without pruning, verify
+$\mathcal{T}(v_6) = v_6$ for all $d=0..5$, and verify Klein-bottle immunity of $\mathcal{S}_m$
+through $m = 10$ ($T_{10} = 29{,}525$).
+
+\textbf{Honest verification boundaries.}
+\begin{itemize}
+  \item \textbf{What is proved unconditionally for all $m \ge 5$:} The \emph{lower bound} that
+  $[0, e_m + d]$ contains at least $(1, 4, 14, 41, 99, 260)$ pairwise-distinct $3$-AP-free
+  subsets of cardinality $2^m$ (via Cantor-lifted constructions from scale~$4$), together with
+  all four universal Klein-bottle theorems.
+  \item \textbf{What remains open / external:} Whether non-Cantor-lifted $3$-AP-free subsets
+  of size $2^m$ exist in $[0, e_m + d]$ for large $m \ge 5$ (an \emph{upper bound} matching
+  $260$ at arbitrary $m$ is NOT claimed; indeed, Behrend-type constructions eventually surpass
+  size $2^m$ inside $[0, e_m]$ at sufficiently large $m$). Exhaustive base enumeration of the
+  $266$ sets at $m = 4, d = 5$ ($N = 46$) is certified by our unpruned C++17 DFS oracle, while
+  validity and distinctness of all $266$ sets are verified inside the Lean~4 kernel.
+  \item \textbf{Open problem status \& AI disclosure:} Erd\H{o}s Problem~\#142 remains open.
+  AI-assisted research, Lean~4 proof engineering, and LaTeX drafting were conducted under the
+  direction and oversight of the author, with every formal theorem independently checked by
+  Lean~4.35.0, \texttt{leanchecker}, \texttt{nanoda\_bin}, and standalone C++17 oracles.
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{Behrend1946}
+F.~A.~Behrend,
+\emph{On sets of integers which contain no three terms in arithmetical progression},
+Proc. Natl. Acad. Sci. USA \textbf{32} (1946), no.~12, 331--332.
+
+\bibitem{ErdosTuran1936}
+P.~Erd\H{o}s and P.~Tur\'an,
+\emph{On some sequences of integers},
+J. London Math. Soc. \textbf{s1-11} (1936), no.~4, 261--264.
+
+\bibitem{Erdos1974}
+P.~Erd\H{o}s,
+\emph{Problems and results on combinatorial number theory},
+in \emph{A Survey of Combinatorial Theory}, North-Holland, Amsterdam, 1973, pp.~117--138;
+see also Erd\H{o}s Problems database, Problem~\#142,
+\url{https://www.erdosproblems.com/142}.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,20 @@
+{
+  "schema_version": "palomar-comparator-0.4",
+  "package": "PostSzekeres",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "challenge": "lean/Challenge.lean",
+  "solution": "lean/Solution.lean",
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "forbid_sorry": true,
+  "forbid_native_decide": true,
+  "forbid_custom_axioms": true,
+  "targets": [
+    "PostSzekeres.Challenge.szekeres_crystal_kleinBottleFree_target",
+    "PostSzekeres.Challenge.cantor_double_palindromic_kb_free_target",
+    "PostSzekeres.Challenge.universal_post_szekeres_echo_target"
+  ]
+}
