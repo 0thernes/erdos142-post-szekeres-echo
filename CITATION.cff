@@ -2,7 +2,9 @@ cff-version: 1.2.0
 message: "If you use this formalization or preprint, please cite it as below."
 type: software
 title: "Scale-Free Quadratic Renormalization of Post-Szekeres 3-AP-Free Sets and Universal Klein-Bottle Mirror Immunity"
-version: "1.0.0"
+version: "1.0.1"
+commit: "d72ed347022059ba1abf9959dd95ae66c1fbfc64"
+doi: "10.5281/zenodo.25241448"
 date-released: "2026-12-15"
 authors:
   - family-names: "Donahue"

@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.0.1] - 2026-12-15
+
+The release aligned the license text with the standard Apache 2.0 license.
+The proofs, computational checks and manuscript are unchanged from version 1.0.0.
+The Lake package retains its original version, 1.0.0.
+
+Cite [the archived software](https://doi.org/10.5281/zenodo.25241448) at commit
+[`d72ed3470220`](https://github.com/0thernes/erdos142-post-szekeres-echo/tree/d72ed347022059ba1abf9959dd95ae66c1fbfc64).
+The archive retains the 1.0.0 labels in `CITATION.cff` and `VERSION`.
+The main branch corrects both labels to match the tag and deposit.
+
 ## [1.0.0] - 2026-12-15
 ### Added
 - Complete zero-Mathlib Lean 4.35.0 formalization (`PostSzekeres`) resolving Anomalies #26 and #33 (High-Strangeness Frontier of Erdős Problem #142).
