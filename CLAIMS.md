@@ -1,13 +1,12 @@
-# Claims Ledger — `PostSzekeres`
+# Evidence by claim
 
-- **Author:** Alexander Stephen Donahue (`ORCID: 0009-0006-8168-9648`), Independent Researcher, Spokane, Washington, USA
-- **Status:** Preprint (not peer reviewed). Erdős Problem #142 remains **OPEN**.
-- **Scope:** Anomalies #26 and #33 (High-Strangeness Frontier of Erdős Problem #142)
+| Result | Scope |
+|---|---|
+| Palindromic sets | Lean proves the mirror property, the ternary construction and the doubling and half-interval statements. Cardinality consequences also use counting on paper. |
+| N=20 | Lean verifies two example lists. The first C++ oracle exhausts ordinary progression-free sets and checks the mirror rule separately. |
+| Boundary | Lean proves the two cross-half conditions, validity and injectivity of the lift, and a sufficient signature test. |
+| Base catalog | Lean verifies validity and distinctness of the supplied 266 sets. Exhaustive C++ search gives completeness at scale four. |
+| Fixed vectors | Six Lean equalities give stability from scale six and the stated totals from scale five. The second C++ program checks vector equality independently of Lean. |
+| Higher scales | Lean gives existence of a family with the stated size for every m ≥ 5 and 0 ≤ d ≤ 5. This gives a lower bound on unrestricted counts. |
 
-| ID | Claim | Verification Source | Status |
-|---|---|---|---|
-| C1 | Universal Palindromic Mirror Shield: every palindromic 3-AP-free set in [1, N] is 100% Klein-bottle-free | Lean 4.35.0 kernel (`palindromic_3apFree_is_kleinBottleFree`) | Kernel-proved ([propext, Quot.sound]) |
-| C2 | All Szekeres crystals T_m (m >= 1) are 100% Klein-bottle-free; r_3^KB(N) >= max(2*r_3(floor(N/3)), ceil(r_3(N)/2)) | Lean 4.35.0 kernel (`szekeres_crystal_kleinBottleFree`, `cantor_double_palindromic_kb_free`, `half_interval_kb_free`) | Kernel-proved ([propext, Classical.choice, Quot.sound]) |
-| C3 | Exact Scale-Invariant Cross-Half Boundary Equivalence (B1 & B2) and 21-bit signature law for all m >= 3, d <= 5 | Lean 4.35.0 kernel (`cantorLift_3apFree_iff_boundary`, `compatSig_sound`, `realizes_step`) | Kernel-proved ([propext, Classical.choice, Quot.sound]) |
-| C4 | Base catalog of 266 sets at T_4+5=46, two mirror-symmetric gap-4 rogue invaders, exact fixpoints T(v_6) = v_6 for d=0..5, and universal infinite-scale echo (1,4,14,41,99,260) for ALL m >= 5 | Lean 4.35.0 kernel (`baseCatalog5_verified` [], `rogue_gap4_invaders_at_N46`, `fixpoint_d0`..`fixpoint_d5` [], `universal_post_szekeres_echo_all_m_ge_5`) | Kernel-proved (all fixpoints [] zero axioms) |
-| C5 | Unpruned exhaustive base catalog completeness (exact 266 sets at N=46) and Klein-bottle checks through m=10 (N=29,525) | Independent C++17 oracles (`scripts/verify_post_szekeres_oracle.cpp`, `scripts/check_fixpoint.cpp`) | Computationally cross-checked (100% match) |
+[Working manuscript](paper/main.pdf) · [Reproduction](REPLICATION.md)

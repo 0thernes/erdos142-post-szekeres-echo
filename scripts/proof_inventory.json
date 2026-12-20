@@ -1,0 +1,36 @@
+{
+  "module": "PostSzekeres",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "core": [
+    "PostSzekeres.KleinBottle.palindromic_3apFree_is_kleinBottleFree",
+    "PostSzekeres.KleinBottle.szekeres_crystal_kleinBottleFree",
+    "PostSzekeres.KleinBottle.cantor_double_palindromic_kb_free",
+    "PostSzekeres.KleinBottle.half_interval_kb_free",
+    "PostSzekeres.KleinBottle.kleinBottle_N20_witnesses",
+    "PostSzekeres.cantorLift_3apFree_iff_boundary",
+    "PostSzekeres.compatSig_sound",
+    "PostSzekeres.liftList_valid",
+    "PostSzekeres.liftList_inj",
+    "PostSzekeres.realizes_step",
+    "PostSzekeres.baseCatalog5_verified",
+    "PostSzekeres.rogue_gap4_invaders_at_N46",
+    "PostSzekeres.fixpoint_d0",
+    "PostSzekeres.fixpoint_d1",
+    "PostSzekeres.fixpoint_d2",
+    "PostSzekeres.fixpoint_d3",
+    "PostSzekeres.fixpoint_d4",
+    "PostSzekeres.fixpoint_d5",
+    "PostSzekeres.renormIter_totalCount_exact",
+    "PostSzekeres.universal_post_szekeres_echo_all_m_ge_5"
+  ],
+  "challenge": [
+    "PostSzekeres.Challenge.szekeres_crystal_kleinBottleFree_target",
+    "PostSzekeres.Challenge.cantor_double_palindromic_kb_free_target",
+    "PostSzekeres.Challenge.universal_post_szekeres_echo_target"
+  ],
+  "solutions": [
+    "PostSzekeres.Challenge.szekeres_crystal_kleinBottleFree_target",
+    "PostSzekeres.Challenge.cantor_double_palindromic_kb_free_target",
+    "PostSzekeres.Challenge.universal_post_szekeres_echo_target"
+  ]
+}

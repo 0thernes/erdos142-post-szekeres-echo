@@ -8,7 +8,7 @@ public import PostSzekeres.FixpointTables
 /-!
 # Exact Quadratic Renormalization Fixpoint & Universal `1, 4, 14, 41, 99, 260` Echo (`m ≥ 5`)
 
-Zero-Mathlib, zero-`Classical.choice`, zero-`native_decide` Lean 4.35.0 proof that the
+Lean 4.35.0 proof without Mathlib that the
 scale-free boundary renormalization operator `renormStep` reaches an **exact vector fixpoint**
 `renormStep v6 = v6` at `m = 6` (`T_6 + d = 365 + d`) for ALL offsets `d ∈ {0, 1, 2, 3, 4, 5}`,
 with stabilized total counts:
@@ -18,9 +18,8 @@ Combined with the universal constructive Cantor-lifting theorem (`realizes_step`
 unconditionally for **EVERY `m ≥ 5`** (to infinity!) that `[0, (3^m - 1) / 2 + d]` contains at
 least `1, 4, 14, 41, 99, 260` pairwise-distinct 3-AP-free subsets of exact cardinality `2^m`!
 
-At `m = 4, d = 5` (`N = 46`), we also kernel-verify all `266` optimal 16-element sets and
-explicitly certify the **2 mirror-symmetric rogue gap-invaders (`mid_gap = 4`)** that account
-for the `266 → 260` bifurcation at offset `+5`!
+The base check verifies the validity and distinctness of 266 listed sets. Completeness
+at this scale is separately tested by the exhaustive C++ enumeration.
 -/
 
 set_option autoImplicit false

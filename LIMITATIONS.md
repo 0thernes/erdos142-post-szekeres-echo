@@ -1,9 +1,7 @@
-# Honest Verification Boundaries & Limitations — `PostSzekeres`
+# Limits of the evidence
 
-- Erdős Problem #142 remains OPEN; this work establishes exact Cantor-lifted lower-bound multiplicities and mirror-immunity laws rather than resolving r_3(N).
-- For arbitrary m >= 5, `universal_post_szekeres_echo_all_m_ge_5` proves the constructive LOWER bound (>= 1, 4, 14, 41, 99, 260 distinct sets of size 2^m); it does NOT claim that non-Cantor-lifted sets of size 2^m are absent at large m.
-- Completeness (exhaustiveness) of the 266-set base catalog at T_4+5 = 46 is verified by our unpruned C++17 DFS oracle, whereas 3-AP-freeness, cardinality 16, distinctness, and exact fixpoints are verified inside the Lean kernel.
-- Preprint status: not peer reviewed.
+The signature recurrence counts a constructed family. At sufficiently large scales Behrend’s lower bound gives more than 2^m points in the interval, so the number of unrestricted subsets of size 2^m exceeds these fixed counts. The examples with a small central gap do not by themselves explain the difference between the two total counts.
 
-## AI-Assistance Disclosure
-AI-assisted mathematical exploration, Lean 4 proof engineering, and AMS-LaTeX typesetting were performed under the direction and verification oversight of the author (Alexander Stephen Donahue). All formal theorems are independently machine-checked by Lean 4.35.0, fresh-kernel `leanchecker`, Rust kernel `nanoda_bin`, and independent non-Lean oracles.
+The base enumeration and the N=20 maxima use external programs. The C++ programs share the same basic enumeration strategy, so agreement between them alone is insufficient to rule out a common implementation error.
+
+This is an unrefereed, AI-assisted working correction. The historical independent-kernel receipt applies to its original inputs. The results leave Erdős problem #142 open.

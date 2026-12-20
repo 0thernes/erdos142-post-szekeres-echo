@@ -1,5 +1,15 @@
 # Changelog
 
+### Verification update · 20 December 2026
+
+Check the quantified challenge types and reject unexpected dependencies in continuous integration. Keep the last archived release identifiable.
+
+## Working correction · 20 December 2026
+
+- Separated the family lower bound from the finite completeness search.
+- Checked base and lift counts, fixed vectors, and the N=20 enumeration.
+- Added a negative test that preserves the vector mass and support size.
+
 ## [1.0.1] - 2026-12-15
 
 The release aligned the license text with the standard Apache 2.0 license.

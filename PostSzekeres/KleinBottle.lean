@@ -285,7 +285,7 @@ public theorem half_interval_kb_free (N : Nat) (A : Nat → Prop) (h3 : Is3APFre
     intro a b c ha hb hc hmir
     omega
 
-/-! ## Finite Contrast Witness at `N = 20` (Strict Split `r_3^KB(20) = 8 < 9 = r_3(20)`) -/
+/-! ## Two examples at N = 20. Full finite counts are checked separately in C++. -/
 
 @[expose] public def isList3APFree (S : List Nat) : Bool :=
   S.all (fun a => S.all (fun b => S.all (fun c =>
@@ -297,11 +297,8 @@ public theorem half_interval_kb_free (N : Nat) (A : Nat → Prop) (h3 : Is3APFre
   S.all (fun a => S.all (fun b => S.all (fun c =>
     !(a != c && a + c + 2 * b == 2 * N + 2))))
 
-/-- Concrete witness at `N = 20`: `{1, 2, 6, 7, 9, 14, 15, 18, 20}` is a 9-element 3-AP-free
-set in `[1, 20]` containing the Klein-bottle mirror triple `(14, 7, 14)?` — wait: `(1, 15, 11)?`
-Here `(6, 14, 8)?` — `(9, 14, 5)?` — actually `1 + 15 + 2*13`? Check `(6, 15, 6)` no:
-`2 + 14 + 2*13` no: `6 + 18 + 2*9 = 42 = 2*20 + 2`! Meanwhile `{1, 2, 6, 7, 14, 15, 19, 20}` is
-an 8-element palindromic Klein-bottle-free witness in `[1, 20]`! -/
+/-- The nine-element list violates the mirror rule at 6 + 18 + 2*9 = 42.
+The eight-element list satisfies both avoidance conditions. -/
 public theorem kleinBottle_N20_witnesses :
     let w9 := [1, 2, 6, 7, 9, 14, 15, 18, 20]
     let w8 := [1, 2, 6, 7, 14, 15, 19, 20]

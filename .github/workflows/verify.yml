@@ -12,6 +12,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,10 +35,18 @@ jobs:
         run: |
           lake build && lake env lean -DwarningAsError=true PostSzekeres/VerifyAxioms.lean && lake env lean -DwarningAsError=true lean/Solution.lean && lake env leanchecker --fresh PostSzekeres
 
-      - name: Run independent non-Lean oracle
+      - name: Check both finite searches and reject the balanced vector mutation
+        shell: bash
         run: |
-          g++ -O3 -std=c++17 scripts/verify_post_szekeres_oracle.cpp -o /tmp/post_szekeres_oracle && /tmp/post_szekeres_oracle
+          set -euo pipefail
+          g++ -std=c++17 -O3 scripts/verify_post_szekeres_oracle.cpp -o /tmp/echo-oracle
+          /tmp/echo-oracle
+          g++ -std=c++17 -O3 scripts/check_fixpoint.cpp -o /tmp/echo-fixpoint
+          /tmp/echo-fixpoint
+          rc=0
+          /tmp/echo-fixpoint --mutate 2> /tmp/echo-control.log || rc=$?
+          test "$rc" -eq 4
+          grep -Fxq "Vector mismatch at d=5" /tmp/echo-control.log
 
-      - name: Verify SHA-256 cryptographic manifest
-        run: |
-          sha256sum -c CHECKSUMS.sha256
+      - name: Check the challenge types, dependency inventory and rejection controls
+        run: python3 -I -B -O scripts/verify_proofs.py

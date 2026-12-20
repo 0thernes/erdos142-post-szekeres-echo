@@ -8,17 +8,10 @@
 
 using namespace std;
 
-static int gN, gK;
+static int gN;
 static int gForbid[200];
 static vector<int> gCur;
 static vector<vector<int>> gSols;
-
-// Exact r_3(n) upper bounds for n < 60 (OEIS A003002)
-static const int r3ub[60] = {
-    0, 1, 2, 2, 3, 4, 4, 4, 4, 5, 5, 6, 6, 7, 8, 8, 8, 8, 8, 8,
-    9, 9, 9, 9, 10, 10, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 13, 13, 13, 13,
-    15, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 17, 17, 18, 18, 18, 18, 18, 18, 19
-};
 
 static void dfs(int start, int need) {
     if (need == 0) {
@@ -74,51 +67,69 @@ static bool isKBFree1Indexed(const vector<int>& s0, int N) {
     return true;
 }
 
+// At N=20 enumerate every ordinary progression-free subset by its increasing
+// list, pruning only when a new largest element closes an ordinary progression.
+// Each node contributes its current set. The mirror test is applied separately.
+static unsigned ordinary[21], mirror[21];
+static void visit20(vector<int>& chosen, int first) {
+    ++ordinary[chosen.size()];
+    if (isKBFree1Indexed(chosen, 20)) ++mirror[chosen.size()];
+    for (int x = first; x < 20; ++x) {
+        bool ok = true;
+        for (int y : chosen) {
+            if (binary_search(chosen.begin(), chosen.end(), 2*y - x)) {
+                ok = false;
+                break;
+            }
+        }
+        if (ok) {
+            chosen.push_back(x);
+            visit20(chosen, x + 1);
+            chosen.pop_back();
+        }
+    }
+}
+
 int main() {
-    cout << "=== Part 1: Post-Szekeres Echo T_4+d (N=41..46) & Cantor Lifting to T_5+d (N=122..127) and T_6+d (N=365..370) ===\n";
+    vector<int> chosen;
+    visit20(chosen, 0);
+    const unsigned expectedOrdinary[21] = {1,20,190,1050,3452,6470,6396,2894,469,2};
+    const unsigned expectedMirror[21] = {1,20,184,876,2038,2080,1044,284,37};
+    for (int j = 0; j <= 20; ++j) {
+        if (ordinary[j] != expectedOrdinary[j] || mirror[j] != expectedMirror[j]) {
+            cerr << "N=20 count mismatch at size " << j << "\n";
+            return 1;
+        }
+    }
+    cout << "N=20: 2 ordinary maximizers of size 9, 37 mirror-safe maximizers of size 8.\n";
+
+    constexpr size_t expectedBase[] = {1,4,14,41,99,266};
+    constexpr size_t expectedLifts[] = {1,4,14,41,99,260};
     for (int d = 0; d <= 5; ++d) {
         gN = 41 + d;
-        gK = 16;
         gSols.clear();
         gCur.clear();
         memset(gForbid, 0, sizeof(gForbid));
-        dfs(0, gK);
-
-        // Extract exact Cantor lifts U = L union (81 + R) where |L|=16 in [0, 40+d], |R|=16 in [0, 40+d]
-        // shifted cleanly inside [0, 121+d] (i.e., sh = 81, L in sols, R in sols with 81+R in [0,121+d])
-        // WAIT: also allow any shift sh so R sits in [81-d, 121+d] (since a set in T_5+d can translate left/right by <= d!)
-        set<vector<int>> liftedT5;
-        // Collect all 16-sets inside [0, 40+d]: that's gSols!
-        // Note: any 16-set inside [a, a+40+d] is a translation of a 16-set in [0, 40+d] with max <= 40+d!
-        // More generally, if L in [0, 40+d] and R in [0, 40+d], placing L at offset 0 and R at offset 81 (Wait: if L is already shifted right inside [0, 40+d], that's already in gSols!).
-        // Check BOTH fixed shift 81 AND general Cantor shift!
-        for (const auto& L : gSols) {
-            // For R in [81-d, 121+d] of size 16: shifting R down by (81-d) puts it in [0, 40+2d]!
-            // Wait: if R starts at >= 81, then R - 81 is in [0, 40+d], so R - 81 is in gSols!
-            // What if R starts at 80 (possible when d >= 1)? Then R is shifted by 80 and has max <= 121+d -> R - 80 in [0, 41+d]!
-            for (const auto& R : gSols) {
-                vector<int> U = L;
-                for (int x : R) U.push_back(81 + x);
-                if (is3APFree(U)) liftedT5.insert(U);
+        dfs(0, 16);
+        if (gSols.size() != expectedBase[d] ||
+            set<vector<int>>(gSols.begin(), gSols.end()).size() != gSols.size()) {
+            cerr << "Base count mismatch at d=" << d << "\n";
+            return 1;
+        }
+        set<vector<int>> lifted;
+        for (const auto& left : gSols) {
+            if (left.size() != 16 || !is3APFree(left)) return 1;
+            for (const auto& right : gSols) {
+                vector<int> both = left;
+                for (int x : right) both.push_back(81 + x);
+                if (is3APFree(both)) lifted.insert(both);
             }
         }
-        // Check universal lift condition: for every U in liftedT5, check if L' = U in [0, 121+d] and R' = 243 + T_5-copy works!
-        int n_rogue = 0;
-        for (const auto& s : gSols)
-            if (s[8] - s[7] < 10) n_rogue++;
-        cout << "d=" << d << " N=" << gN << " |E(T4+d)|=" << gSols.size()
-             << " rogues(gap<10)=" << n_rogue
-             << " |fixed81_lifts(T4->T5)|=" << liftedT5.size() << "\n";
-        if (d == 5) {
-            cout << "  Exact rogues at N=46:\n";
-            for (const auto& s : gSols) {
-                if (s[8] - s[7] < 10) {
-                    cout << "   ";
-                    for (int x : s) cout << " " << x;
-                    cout << "  (mid_gap=" << (s[8] - s[7]) << ")\n";
-                }
-            }
+        if (lifted.size() != expectedLifts[d]) {
+            cerr << "Lift count mismatch at d=" << d << "\n";
+            return 1;
         }
+        cout << "d=" << d << " base=" << gSols.size() << " lifts=" << lifted.size() << "\n";
     }
 
     cout << "\n=== Part 2: Universal Klein-Bottle Immunity of Szekeres Crystals T_m (m=1..10) ===\n";
